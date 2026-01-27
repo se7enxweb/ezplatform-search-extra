@@ -1,8 +1,8 @@
 {
-    "name": "netgen/ezplatform-search-extra",
+    "name": "se7enxweb/ezplatform-search-extra",
     "description": "Netgen's extra bits for eZ Platform search",
     "type": "ezplatform-bundle",
-    "license": "GPL-2.0-only",
+    "license": "GPL-2.0-or-later",
     "authors": [
         {
             "name": "Petar Španja",
@@ -10,14 +10,14 @@
         }
     ],
     "require": {
-        "ezsystems/ezplatform-kernel": "^1.2",
+        "se7enxweb/ezplatform-kernel": "^1.2",
         "ext-json": "*",
         "ext-dom": "*"
     },
     "require-dev": {
         "netgen/ezplatform-site-api": "^4.3",
-        "ezsystems/ezplatform-solr-search-engine": "^3.1",
-        "ezsystems/ezplatform-xmltext-fieldtype": "^2.0",
+        "se7enxweb/ezplatform-solr-search-engine": "^3.1",
+        "se7enxweb/ezplatform-xmltext-fieldtype": "^2.0",
         "phpunit/phpunit": "^8.2",
         "matthiasnoback/symfony-dependency-injection-test": "^4.1"
     },
@@ -26,7 +26,7 @@
     },
     "suggest": {
         "netgen/ezplatform-site-api": "Boost your site-building productivity with eZ Platform",
-        "ezsystems/ezplatform-solr-search-engine": "Supports advanced capabilities with eZ Platform search API, ^1.4 is required"
+        "se7enxweb/ezplatform-solr-search-engine": "Supports advanced capabilities with eZ Platform search API, ^1.4 is required"
     },
     "autoload": {
         "psr-4": {
