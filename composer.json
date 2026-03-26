@@ -43,8 +43,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "2.7-dev",
-            "dev-2.6-se7enx": "2.6.x-dev"
+            "dev-master": "2.7-dev"
         }
     },
     "scripts": {
