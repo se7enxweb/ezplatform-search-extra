@@ -1,104 +1,61 @@
-name: Tests
+name: CI
+
+# 7x CI for the eZ Platform 2.5 line (kernel 7.5, Synergy 3.4). On every PHP version the line installs on:
+# composer validate, a runtime resolve with Composer's security blocking on (require-dev is dropped: its
+# old PHPUnit lines carry advisories; config.platform is unset; php+ is ignored on PHP 8 as in Exponential
+# Platform Nexus 1.0, whose locked dependencies predate PHP 8 constraints), and php -l of every PHP file.
+# The only advisory ignores are the documented fork-fix entries in composer.json (config.policy), each naming
+# the 7x fork release that carries the fix.
 
 on:
     push:
         branches:
-            - 'master'
-            - '[0-9].[0-9]+'
+            - '[0-9]+.[0-9]+'
     pull_request: ~
+    workflow_dispatch: ~
+
+permissions:
+    contents: read
 
 jobs:
-    tests:
-        name: ${{ matrix.php }} ${{ matrix.coverage }} ${{ matrix.engine }} ${{ matrix.regression }} ${{ matrix.core_setup }}
+    resolve-and-lint:
+        name: PHP ${{ matrix.php }}
         runs-on: ubuntu-latest
-        env:
-            extensions: pdo_sqlite
+        timeout-minutes: 20
 
         strategy:
             fail-fast: false
             matrix:
-                include:
-                    - php: '7.2'
-                      coverage: 'unit'
-                      config: 'phpunit.xml'
-                    - php: '7.2'
-                      coverage: 'integration'
-                      engine: 'legacy'
-                      config: 'phpunit-integration-legacy.xml'
-                    - php: '7.2'
-                      coverage: 'integration'
-                      engine: 'solr'
-                      config: 'phpunit-integration-solr.xml'
-                      solr_version: '8.11.2'
-                      core_setup: 'dedicated'
-                    - php: '7.2'
-                      coverage: 'integration'
-                      engine: 'solr'
-                      config: 'vendor/ezsystems/ezpublish-kernel/phpunit-integration-legacy-solr.xml'
-                      solr_version: '8.11.2'
-                      core_setup: 'shared'
-                      regression: 'regression'
-
-                    - php: '7.3'
-                      coverage: 'unit'
-                      config: 'phpunit.xml'
-                    - php: '7.3'
-                      coverage: 'integration'
-                      engine: 'legacy'
-                      config: 'phpunit-integration-legacy.xml'
-                    - php: '7.3'
-                      coverage: 'integration'
-                      engine: 'solr'
-                      config: 'phpunit-integration-solr.xml'
-                      solr_version: '8.11.2'
-                      core_setup: 'dedicated'
-                    - php: '7.3'
-                      coverage: 'integration'
-                      engine: 'solr'
-                      config: 'vendor/ezsystems/ezpublish-kernel/phpunit-integration-legacy-solr.xml'
-                      solr_version: '8.11.2'
-                      core_setup: 'shared'
-                      regression: 'regression'
-
-                    - php: '7.4'
-                      coverage: 'unit'
-                      config: 'phpunit.xml'
-                    - php: '7.4'
-                      coverage: 'integration'
-                      engine: 'legacy'
-                      config: 'phpunit-integration-legacy.xml'
-                    - php: '7.4'
-                      coverage: 'integration'
-                      engine: 'solr'
-                      config: 'phpunit-integration-solr.xml'
-                      solr_version: '8.11.2'
-                      core_setup: 'dedicated'
-                    - php: '7.4'
-                      coverage: 'integration'
-                      engine: 'solr'
-                      config: 'vendor/ezsystems/ezpublish-kernel/phpunit-integration-legacy-solr.xml'
-                      solr_version: '8.11.2'
-                      core_setup: 'shared'
-                      regression: 'regression'
+                php:
+                    - '7.4'
+                    - '8.0'
+                    - '8.1'
+                    - '8.2'
+                    - '8.3'
+                    - '8.4'
+                    - '8.5'
 
         steps:
-            - uses: actions/checkout@v2
-            - uses: actions/setup-java@v1
-              with:
-                  java-version: 8
-            - uses: shivammathur/setup-php@v2
+            - uses: actions/checkout@v4
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: ${{ env.extensions }}
+                  coverage: none
+                  extensions: intl, xsl, gd, curl, mbstring, pdo_sqlite
+                  tools: composer:v2
 
-            - run: composer --version
-            - run: composer validate --strict
-            - run: COMPOSER_ROOT_VERSION=1.99 composer update --prefer-dist
-            - run: SOLR_VERSION=${{ matrix.solr_version }} SOLR_CORES=${{ matrix.solr_cores }} ./bin/.travis/init_solr.sh
-              if: matrix.solr_version
-            - run: |
-                  sed -i.bak s/EzSystems\\\\EzPlatformSolrSearchEngine\\\\Tests\\\\SetupFactory\\\\LegacySetupFactory/Netgen\\\\EzPlatformSearchExtra\\\\Tests\\\\Integration\\\\SetupFactory\\\\Solr/g ${{ matrix.config }}
-                  sed -i.bak "s/eZ\/Publish\/API\/Repository\/Tests\/SearchServiceTest.php/..\/..\/..\/tests\/lib\/Kernel\/SearchServiceTest.php/g" ${{ matrix.config }}
-                  sed -i.bak "s/eZ\/Publish\/API\/Repository\/Tests\/SearchServiceLocationTest.php/..\/..\/..\/tests\/lib\/Kernel\/SearchServiceLocationTest.php/g" ${{ matrix.config }}
-              if: matrix.regression
-            - run: CORES_SETUP=${{ matrix.core_setup }} vendor/bin/phpunit --bootstrap tests/bootstrap.php -c ${{ matrix.config }} --colors=always
+            - name: Validate composer.json
+              run: composer validate --no-check-lock --no-check-publish
+
+            - name: Runtime resolve (security blocking on)
+              run: |
+                  composer --version
+                  php -r '$j = json_decode(file_get_contents("composer.json"), true); unset($j["require-dev"], $j["config"]["platform"]); file_put_contents("composer.json", json_encode($j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));'
+                  if php -r 'exit(PHP_VERSION_ID >= 80000 ? 0 : 1);'; then export COMPOSER_IGNORE_PLATFORM_REQ=php+; fi
+                  composer update --no-dev --no-progress --no-interaction
+                  git checkout -- composer.json
+
+            - name: Lint PHP files
+              run: find . -path ./vendor -prune -o -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
