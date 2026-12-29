@@ -21,6 +21,12 @@ use RuntimeException;
 final class UserLogin extends CriterionHandler
 {
     /**
+     * The escape character as an SQL text. The condition has to name it: only MySQL and PostgreSQL take a backslash
+     * by default, SQLite, Oracle and SQL Server know no escape character of their own.
+     */
+    private const LIKE_ESCAPE = "'!'";
+
+    /**
      * @var \eZ\Publish\Core\Persistence\TransformationProcessor
      */
     protected $transformationProcessor;
@@ -57,7 +63,8 @@ final class UserLogin extends CriterionHandler
                 $string = $this->prepareLikeString($criterion->value);
                 $expression = $subQuery->expr()->like(
                     't1.login',
-                    $queryBuilder->createNamedParameter($string, Types::STRING)
+                    $queryBuilder->createNamedParameter($string, Types::STRING),
+                    self::LIKE_ESCAPE
                 );
                 break;
             default:
@@ -80,7 +87,7 @@ final class UserLogin extends CriterionHandler
     /**
      * Returns the given $string prepared for use in SQL LIKE clause.
      *
-     * LIKE clause wildcards '%' and '_' contained in the given $string will be escaped.
+     * LIKE clause wildcards '%' and '_' contained in the given $string will be escaped with {@see LIKE_ESCAPE}.
      *
      * @param $string
      *
@@ -88,7 +95,7 @@ final class UserLogin extends CriterionHandler
      */
     protected function prepareLikeString($string)
     {
-        $string = addcslashes($this->lowercase($string), '%_');
+        $string = strtr($this->lowercase($string), ['!' => '!!', '%' => '!%', '_' => '!_']);
 
         return str_replace('*', '%', $string);
     }
