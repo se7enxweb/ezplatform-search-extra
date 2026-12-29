@@ -121,6 +121,21 @@ jobs:
             - run: composer --version
             - run: composer validate --strict
             - run: COMPOSER_ROOT_VERSION=2.99 composer update --prefer-dist
+            # the official image instead of archive.apache.org, which often ends the connection
+            - name: Get Solr
+              run: |
+                  case "${SOLR_VERSION}" in
+                      7.7.3 ) digest='a9a98b61670befe2c5887a658c2b38f4e3ae99946a98bf051f9a464f3303bffd' ;;
+                      8.6.1 ) digest='b6fe81bae3f82c47c51a0bd8ceeee4fbdc380869658505412e1d15facf02a8f7' ;;
+                      * ) echo "No image for Solr ${SOLR_VERSION}"; exit 1 ;;
+                  esac
+                  mkdir -p "__solr/${SOLR_VERSION}"
+                  set -o pipefail
+                  docker run --rm --user root --entrypoint tar "solr:${SOLR_VERSION}@sha256:${digest}" -C /opt/solr -c . \
+                      | tar -x -C "__solr/${SOLR_VERSION}" --no-same-owner
+              env:
+                  SOLR_VERSION: ${{ matrix.solr_version }}
+              if: matrix.solr_version
             - run: ./bin/.travis/init_solr.sh
               env:
                   SOLR_VERSION: ${{ matrix.solr_version }}
