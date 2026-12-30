@@ -58,13 +58,13 @@ jobs:
                       config: 'phpunit-integration-solr.xml'
                       solr_version: '8.6.1'
                       solr_cloud: 'yes'
-                      solr_config: 'vendor/ezsystems/ezplatform-solr-search-engine/lib/Resources/config/solr/schema.xml vendor/ezsystems/ezplatform-solr-search-engine/lib/Resources/config/solr/language-fieldtypes.xml tests/lib/Resources/config/search/solr/8.6/solrconfig.xml tests/lib/Resources/config/search/solr/custom-fields-types.xml'
+                      solr_config: 'vendor/se7enxweb/ezplatform-solr-search-engine/lib/Resources/config/solr/schema.xml vendor/se7enxweb/ezplatform-solr-search-engine/lib/Resources/config/solr/language-fieldtypes.xml tests/lib/Resources/config/search/solr/8.6/solrconfig.xml tests/lib/Resources/config/search/solr/custom-fields-types.xml'
                       core_setup: 'cloud'
 
                     - php: '7.3'
                       coverage: 'integration'
                       engine: 'solr'
-                      config: 'vendor/ezsystems/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
+                      config: 'vendor/se7enxweb/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
                       solr_version: '7.7.3'
                       solr_cloud: 'yes'
                       core_setup: 'cloud'
@@ -72,17 +72,17 @@ jobs:
                     - php: '7.3'
                       coverage: 'integration'
                       engine: 'solr'
-                      config: 'vendor/ezsystems/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
+                      config: 'vendor/se7enxweb/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
                       solr_version: '7.7.3'
                       core_setup: 'shared'
                       regression: 'regression'
                     - php: '7.3'
                       coverage: 'integration'
                       engine: 'solr'
-                      config: 'vendor/ezsystems/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
+                      config: 'vendor/se7enxweb/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
                       solr_version: '8.6.1'
                       solr_cloud: 'yes'
-                      solr_config: 'vendor/ezsystems/ezplatform-solr-search-engine/lib/Resources/config/solr/schema.xml vendor/ezsystems/ezplatform-solr-search-engine/lib/Resources/config/solr/language-fieldtypes.xml tests/lib/Resources/config/search/solr/8.6/solrconfig.xml tests/lib/Resources/config/search/solr/custom-fields-types.xml'
+                      solr_config: 'vendor/se7enxweb/ezplatform-solr-search-engine/lib/Resources/config/solr/schema.xml vendor/se7enxweb/ezplatform-solr-search-engine/lib/Resources/config/solr/language-fieldtypes.xml tests/lib/Resources/config/search/solr/8.6/solrconfig.xml tests/lib/Resources/config/search/solr/custom-fields-types.xml'
                       core_setup: 'cloud'
                       regression: 'regression'
 
@@ -103,7 +103,7 @@ jobs:
                     - php: '7.4'
                       coverage: 'integration'
                       engine: 'solr'
-                      config: 'vendor/ezsystems/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
+                      config: 'vendor/se7enxweb/ezplatform-kernel/phpunit-integration-legacy-solr.xml'
                       solr_version: '7.7.3'
                       core_setup: 'shared'
                       regression: 'regression'
@@ -121,6 +121,21 @@ jobs:
             - run: composer --version
             - run: composer validate --strict
             - run: COMPOSER_ROOT_VERSION=2.99 composer update --prefer-dist
+            # the official image instead of archive.apache.org, which often ends the connection
+            - name: Get Solr
+              run: |
+                  case "${SOLR_VERSION}" in
+                      7.7.3 ) digest='a9a98b61670befe2c5887a658c2b38f4e3ae99946a98bf051f9a464f3303bffd' ;;
+                      8.6.1 ) digest='b6fe81bae3f82c47c51a0bd8ceeee4fbdc380869658505412e1d15facf02a8f7' ;;
+                      * ) echo "No image for Solr ${SOLR_VERSION}"; exit 1 ;;
+                  esac
+                  mkdir -p "__solr/${SOLR_VERSION}"
+                  set -o pipefail
+                  docker run --rm --user root --entrypoint tar "solr:${SOLR_VERSION}@sha256:${digest}" -C /opt/solr -c . \
+                      | tar -x -C "__solr/${SOLR_VERSION}" --no-same-owner
+              env:
+                  SOLR_VERSION: ${{ matrix.solr_version }}
+              if: matrix.solr_version
             - run: ./bin/.travis/init_solr.sh
               env:
                   SOLR_VERSION: ${{ matrix.solr_version }}

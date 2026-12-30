@@ -20,7 +20,12 @@
         "se7enxweb/ezplatform-solr-search-engine": "^3.1",
         "se7enxweb/ezplatform-xmltext-fieldtype": "^2.0",
         "phpunit/phpunit": "^8.2",
-        "matthiasnoback/symfony-dependency-injection-test": "^4.1"
+        "matthiasnoback/symfony-dependency-injection-test": "^4.1",
+        "se7enxweb/twig": "~3.11.7",
+        "se7enxweb/flysystem": "^1.1.11",
+        "php-http/client-common": "^2.7.5",
+        "league/flysystem-memory": "^1.0",
+        "symfony/proxy-manager-bridge": "^5.3"
     },
     "conflict": {
         "symfony/cache": "5.0.11 || 5.1.3"
@@ -28,6 +33,39 @@
     "suggest": {
         "netgen/ezplatform-site-api": "Boost your site-building productivity with eZ Platform",
         "se7enxweb/ezplatform-solr-search-engine": "Supports advanced capabilities with eZ Platform search API, ^1.4 is required"
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-1tmc-rt7x-12w6": "CVE-2026-48806 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.27.0 to the 3.11 line (dynamic mapping keys are checked for __toString() and cast to string after the check).",
+                    "PKSA-21g2-dzjv-sky5": "CVE-2026-46634 on twig/twig: Resolved in se7enxweb/twig 3.11.4 as upstream resolved it in 3.26.0: the template_from_string documentation states its caveats in a sandboxed environment. No sandbox is enabled by the Exponential platforms.",
+                    "PKSA-3mcc-k66d-pydb": "CVE-2026-46638 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.26.0 and 3.27.0 to the 3.11 line (an include inside a sandbox tag checks the allow-lists of a preloaded template).",
+                    "PKSA-dpx1-78wg-1kqs": "CVE-2026-47732 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.26.0 to the 3.11 line (every node that string-coerces a child declares it (CoercesChildrenToStringInterface) and the sandbox checks __toString() there).",
+                    "PKSA-f86z-x44d-xqqr": "CVE-2026-156285 on twig/twig: Fixed in se7enxweb/twig 3.11.7, which backports the upstream fix of Twig 3.32.1 to the 3.11 line (the blocks of a template embedded inside an autoescape tag use the enclosing tag's strategy, not the default one).",
+                    "PKSA-fbvq-z33h-r2np": "CVE-2026-48808 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.27.0 to the 3.11 line (the column filter checks the policy directly, so a source-policy sandbox applies).",
+                    "PKSA-g9zw-qxh8-pq8w": "CVE-2026-48805 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.27.0 to the 3.11 line (the deprecated internal wrappers resolve the sandbox state from the calling template's source).",
+                    "PKSA-gw7n-z4yx-7xjt": "CVE-2026-24425 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.26.0 to the 3.11 line (the sandbox state is passed to the arrow checks of sort, filter, map, reduce, find and has some/every, so a source-policy sandbox applies).",
+                    "PKSA-h8hf-ytnd-5t9q": "CVE-2026-46633 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.26.0 to the 3.11 line (the {% use %} template name is no longer emitted as a PHP literal, and Compiler::string() encodes single quotes).",
+                    "PKSA-hjpc-r7p2-zyfx": "CVE-2026-133767 on twig/twig: Fixed in se7enxweb/twig 3.11.5, which backports the upstream fix of Twig 3.31.1 (sandbox allow-list and __toString() checks apply to a dynamic embed parent expression).",
+                    "PKSA-hs2m-ms65-2zgg": "CVE-2026-133771 on twig/twig: Fixed in se7enxweb/twig 3.11.5, which backports the upstream fix of Twig 3.31.0 (a variable named like a macro import alias of another scope is autoescaped).",
+                    "PKSA-hw1r-dr9r-zdcm": "CVE-2026-156288 on twig/twig: Fixed in se7enxweb/twig 3.11.7, which backports the upstream fix of Twig 3.32.1 to the 3.11 line (the sandbox checks __toString() on the result of operators that can hold their operands, such as the array union and arithmetic).",
+                    "PKSA-kvv6-36cr-fkzb": "CVE-2026-46627 on twig/twig: Resolved in se7enxweb/twig 3.11.4 as upstream resolved it in 3.26.0: the sandbox documentation states that it does not limit CPU, memory or time; untrusted templates are contained at the process level. No sandbox is enabled by the Exponential platforms.",
+                    "PKSA-n14z-jjjg-g8vd": "CVE-2026-46635 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.26.0 to the 3.11 line (the column filter checks the property policy before array_column() reads an object).",
+                    "PKSA-rgff-47cp-r7qy": "CVE-2026-156287 on twig/twig: Fixed in se7enxweb/twig 3.11.7, which backports the upstream fix of Twig 3.32.1 to the 3.11 line (the sandbox tag and a sandboxed include() count the sandboxed sections they enter, so an interleaved render leaving its section no longer disables the sandbox for another).",
+                    "PKSA-sjvz-tbbr-vwth": "CVE-2026-46628 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.26.0 to the 3.11 line (the spaceless filter pre-escapes its input).",
+                    "PKSA-szz8-81wy-3x8z": "CVE-2026-133768 on twig/twig: Fixed in se7enxweb/twig 3.11.5, which backports the upstream fix of Twig 3.31.1 (the join filter checks the property allow-list on non-iterable objects).",
+                    "PKSA-tfq6-ydd8-dhbf": "CVE-2026-133764 on twig/twig: Fixed in se7enxweb/twig 3.11.5, which backports the upstream fix of Twig 3.31.1 (sandbox __toString() policy bypass via the input of custom tests).",
+                    "PKSA-v6ry-d7gg-9dnc": "CVE-2026-133770 on twig/twig: Fixed in se7enxweb/twig 3.11.5, which backports the upstream fix of Twig 3.31.1 (sandboxed templates can no longer rewrite application-owned Markup objects through their constructor).",
+                    "PKSA-w7t4-dwnw-cpj2": "GHSA-c864-42vw-6fh2 on php-http/client-common: Fixed in php-http/client-common 2.7.5, too: its CookiePlugin has the same domain check as 2.8.1. The advisory names 2.8.1 only, which needs PHP 8.1. Remove this when the advisory lists 2.7.5 as patched.",
+                    "PKSA-w9tt-7782-78jx": "CVE-2026-102601 on league/flysystem: Fixed in se7enxweb/flysystem 1.1.11, which backports the upstream fix of 3.35.3 to the 1.x line it replaces league/flysystem with (Util::normalizePath() treats a path with malformed UTF-8 as corrupted).",
+                    "PKSA-wwb1-81rc-pd65": "CVE-2026-47730 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.26.0 and 3.27.0 to the 3.11 line (the profiler HtmlDumper escapes template and profile names, and Profile::unserialize() restricts the allowed classes).",
+                    "PKSA-xx6c-6d96-db2w": "CVE-2026-48807 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.27.0 to the 3.11 line (the sandbox checks the elements of Traversables in join and replace, the in and not in operands, and Stringable Traversables).",
+                    "PKSA-yd6k-t2gh-1m43": "CVE-2026-46636 on twig/twig: Fixed in se7enxweb/twig 3.11.4, which backports the upstream fix of Twig 3.27.0 to the 3.11 line (compiled templates check the allow-lists on every render, block and macro call, not once per cached instance).",
+                    "PKSA-z3tt-2wwq-j9dq": "CVE-2026-156286 on twig/twig: Fixed in se7enxweb/twig 3.11.7, which backports the upstream fix of Twig 3.32.1 to the 3.11 line (macros, and blocks defined in macros, use the strategy of an enclosing autoescape tag)."
+                }
+            }
+        }
     },
     "autoload": {
         "psr-4": {

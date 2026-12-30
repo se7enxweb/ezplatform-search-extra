@@ -15,7 +15,7 @@ class Solr extends CoreSolrSetupFactory
      *
      * @throws \Exception
      */
-    protected function externalBuildContainer(ContainerBuilder $containerBuilder)
+    protected function externalBuildContainer(ContainerBuilder $containerBuilder): void
     {
         parent::externalBuildContainer($containerBuilder);
 
